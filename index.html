@@ -1,0 +1,586 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arbiter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#000000;
+  --surface:#0a0a0a;
+  --surface-elevated:#111111;
+  --border:#1a1a1a;
+  --border-hover:#2a2a2a;
+  --text:#ffffff;
+  --text-secondary:#737373;
+  --text-tertiary:#525252;
+  --accent:#3b82f6;
+  --accent-hover:#60a5fa;
+  --accent-muted:rgba(59,130,246,.12);
+  --good:#22c55e;
+  --warn:#eab308;
+  --bad:#ef4444;
+  --font:-apple-system,BlinkMacSystemFont,'Inter','SF Pro Display',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg);scroll-behavior:smooth}
+body{
+  color:var(--text);font-family:var(--font);min-height:100vh;font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  background:var(--bg);
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+textarea{resize:vertical}
+button:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:1px solid var(--accent);outline-offset:2px}
+
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px;position:relative}
+
+/* Header */
+header{padding:28px 0;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(0,0,0,.92);backdrop-filter:blur(8px);z-index:50}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.logo{font-family:var(--font);font-weight:700;letter-spacing:-.02em;font-size:18px;line-height:1;color:var(--text);text-decoration:none}
+.navlinks{display:flex;gap:32px;align-items:center;font-size:13px;letter-spacing:.02em;flex-wrap:wrap}
+.navlinks a{color:var(--text-secondary);text-decoration:none;transition:color .15s ease}
+.navlinks a:hover{color:var(--text)}
+.navctas{display:flex;align-items:center;gap:16px;font-size:13px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border-radius:4px;padding:10px 18px;border:1px solid var(--border);
+  background:var(--surface-elevated);color:var(--text);text-decoration:none;
+  font-weight:600;font-size:13px;letter-spacing:.01em;transition:all .15s ease
+}
+.btn:hover{border-color:var(--border-hover);background:#1a1a1a}
+.btn.primary{background:var(--text);border-color:var(--text);color:var(--bg)}
+.btn.primary:hover{background:var(--text-secondary);border-color:var(--text-secondary);color:var(--bg)}
+
+/* Hero */
+.hero{padding:120px 0 80px}
+.eyebrow{font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:500;font-size:11px;margin-bottom:24px}
+h1{font-family:var(--font);font-weight:700;font-size:clamp(42px,6.5vw,76px);line-height:1.05;letter-spacing:-.045em;max-width:800px}
+h1 em{font-style:italic;font-weight:500;opacity:.85}
+.hero .lede{font-size:17px;line-height:1.7;color:var(--text-secondary);max-width:560px;margin:28px 0 32px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:32px}
+.trust{display:flex;gap:12px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);
+  border-radius:4px;background:var(--surface);padding:8px 12px;
+  color:var(--text-secondary);font-size:12px;letter-spacing:.01em
+}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);opacity:.8}
+
+/* Meaning card */
+.meaning-card{
+  border:1px solid var(--border);border-radius:6px;background:var(--surface);
+  overflow:hidden;margin-top:64px
+}
+.mc-head{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border)}
+.mc-title{font-weight:600;font-size:14px;letter-spacing:.01em}
+.mc-pill{font-family:var(--mono);font-size:10px;color:var(--accent);background:var(--accent-muted);border-radius:4px;padding:6px 10px;letter-spacing:.04em}
+.mc-body{padding:28px 24px}
+.mc-label{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-tertiary);font-weight:500}
+.mc-plain{font-size:22px;line-height:1.3;margin-top:10px;max-width:440px;font-weight:500;letter-spacing:-.01em}
+.mc-note{color:var(--text-secondary);font-size:14px;margin-top:14px;line-height:1.6}
+.mc-foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.mc-foot .mini{border-radius:4px;background:var(--surface-elevated);border:1px solid var(--border);padding:8px 12px;font-size:12px;color:var(--text-secondary)}
+.mini b{color:var(--text);font-family:var(--mono);font-weight:500}
+
+/* Intro */
+.intro{padding:100px 0 20px;border-top:1px solid var(--border)}
+.intro h2{font-size:30px;font-weight:700;letter-spacing:-.035em;line-height:1.1}
+.intro p{color:var(--text-secondary);margin-top:12px;font-size:16px;max-width:560px;line-height:1.6}
+
+/* Packs */
+.packs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;padding:40px 0 60px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-top:40px}
+.pack{
+  background:var(--surface);padding:28px;display:flex;flex-direction:column;gap:14px;
+  transition:background .15s ease;min-height:200px
+}
+.pack:hover{background:var(--surface-elevated)}
+.pack h3{font-size:16px;line-height:1.3;font-weight:600;letter-spacing:-.01em}
+.pack p{color:var(--text-secondary);font-size:14px;line-height:1.6;flex:1}
+.pack-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.smallbtn{
+  border:1px solid var(--border);border-radius:4px;padding:8px 12px;
+  background:transparent;font-size:12px;font-weight:600;color:var(--text-secondary);transition:all .15s ease
+}
+.smallbtn:hover{border-color:var(--text-secondary);color:var(--text)}
+.smallbtn.run{background:var(--text);color:var(--bg);border-color:var(--text)}
+.smallbtn.run:hover{background:var(--text-secondary);border-color:var(--text-secondary)}
+.icon{
+  width:32px;height:32px;border-radius:4px;background:var(--surface-elevated);
+  border:1px solid var(--border);display:grid;place-items:center;
+  font-family:var(--mono);color:var(--accent);font-weight:600;font-size:11px
+}
+
+/* Console */
+.console-section{padding:80px 0 100px}
+.section-kicker{font-family:var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text-tertiary);font-size:11px;margin-bottom:10px}
+.section-title{font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-.035em}
+.section-copy{color:var(--text-secondary);max-width:640px;font-size:16px;line-height:1.7;margin:14px 0 36px}
+.console{display:grid;grid-template-columns:380px minmax(0,1fr);gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.panel{background:var(--surface);overflow:hidden;display:flex;flex-direction:column}
+.panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);gap:10px;background:var(--surface)}
+.panel-head b{font-size:13px;font-weight:600;letter-spacing:.01em}
+.panel-head span{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-tertiary)}
+.panel-body{padding:20px;flex:1}
+.inputbox{
+  width:100%;min-height:220px;border:1px solid var(--border);border-radius:4px;
+  background:var(--bg);padding:16px;font-size:14px;line-height:1.7;color:var(--text);font-family:var(--font)
+}
+.inputbox::placeholder{color:var(--text-tertiary)}
+.countrow{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--text-tertiary);font-size:11px;font-family:var(--mono)}
+.field-list{display:grid;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.field-row{
+  width:100%;text-align:left;padding:12px 14px;background:var(--surface);
+  display:flex;justify-content:space-between;gap:12px;align-items:center;
+  border:none;transition:background .15s ease
+}
+.field-row:hover,.field-row.sel{background:var(--surface-elevated)}
+.field-row.sel{border-left:2px solid var(--accent);padding-left:12px}
+.field-row .name{font-weight:600;font-size:13px;letter-spacing:.01em}
+.field-row .meta{font-family:var(--mono);font-size:10px;color:var(--text-tertiary);white-space:nowrap}
+.measure-btn{
+  width:100%;margin-top:16px;border-radius:4px;background:var(--text);color:var(--bg);
+  padding:14px 16px;font-weight:700;font-size:13px;letter-spacing:.01em;transition:all .15s ease
+}
+.measure-btn:hover{background:var(--text-secondary)}
+.measure-btn:disabled{opacity:.4;cursor:not-allowed}
+.measure-btn.busy{background:var(--surface-elevated);color:var(--text-secondary)}
+.tool-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ghost{
+  border:1px solid var(--border);border-radius:4px;padding:8px 12px;
+  background:transparent;font-size:12px;font-weight:600;color:var(--text-secondary);transition:all .15s ease
+}
+.ghost:hover{border-color:var(--text-secondary);color:var(--text)}
+
+/* Results */
+.results{min-height:600px;display:flex;flex-direction:column}
+.empty{flex:1;display:grid;place-items:center;text-align:center;padding:40px;color:var(--text-tertiary)}
+.empty h3{font-size:24px;color:var(--text);font-weight:600;margin-bottom:8px;letter-spacing:-.01em}
+.result-top{padding:24px 24px 20px;border-bottom:1px solid var(--border);background:var(--surface-elevated)}
+.result-eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:500}
+.result-title{font-size:28px;line-height:1.15;font-weight:600;margin:10px 0 20px;letter-spacing:-.02em}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden}
+.metric{background:var(--surface);padding:14px}
+.metric .k{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-tertiary);margin-bottom:6px}
+.metric .v{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.state-escalate{color:var(--bad)}
+.state-review{color:var(--warn)}
+.state-monitor{color:var(--text-secondary)}
+.state-clear{color:var(--good)}
+.rows{padding:8px 24px 16px;flex:1}
+.row{display:grid;grid-template-columns:34px 1fr 72px;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.rank{font-family:var(--mono);color:var(--text-tertiary);font-size:11px}
+.barwrap{height:4px;border-radius:2px;background:var(--surface-elevated);overflow:hidden;margin-top:6px;border:1px solid var(--border)}
+.bar{height:100%;border-radius:1px;background:var(--accent);width:0%}
+.rname{font-weight:600;font-size:13px;letter-spacing:.01em}
+.rscore{text-align:right;font-family:var(--mono);font-weight:600;color:var(--accent);font-size:13px}
+.runmeta{border-top:1px solid var(--border);padding:16px 24px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:var(--text-tertiary);font-family:var(--mono);font-size:10px;background:var(--surface)}
+.raw{display:none;border-top:1px solid var(--border);padding:20px 24px;background:var(--bg)}
+.raw.open{display:block}
+.raw pre{white-space:pre-wrap;font-size:11px;line-height:1.7;color:var(--text-secondary);font-family:var(--mono)}
+.err{margin:20px;padding:16px;border-radius:4px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);color:#fca5a5;font-family:var(--mono);font-size:12px;line-height:1.8}
+.studio{display:none;margin-top:18px;border-top:1px solid var(--border);padding-top:18px}
+.studio.open{display:block}
+.studio input,.studio textarea,.studio select{
+  width:100%;border:1px solid var(--border);border-radius:4px;background:var(--bg);
+  padding:10px 12px;margin-top:6px;color:var(--text);font-size:13px
+}
+.studio textarea{min-height:80px;line-height:1.6}
+.gate-card{border:1px solid var(--border);border-radius:4px;padding:14px;margin-top:10px;background:var(--surface-elevated)}
+.gate-top{display:grid;grid-template-columns:1fr 80px auto;gap:8px;align-items:end}
+.del{padding:8px;color:var(--bad);font-size:16px;font-weight:500}
+.del:hover{color:#fca5a5}
+.label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-tertiary);display:block;margin-top:14px}
+
+/* Footer */
+.footer{border-top:1px solid var(--border);padding:80px 0 60px}
+.footer .wrap{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;flex-wrap:wrap}
+.footer h2{font-size:32px;line-height:1.1;font-weight:700;letter-spacing:-.035em}
+.footer p{color:var(--text-secondary);margin-top:10px;font-size:16px;max-width:400px;line-height:1.6}
+
+@media(max-width:980px){
+  .hero{padding:80px 0 60px}
+  .packs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .console{grid-template-columns:1fr}
+}
+@media(max-width:640px){
+  .wrap{padding:0 20px}
+  .navlinks{display:none}
+  h1{font-size:40px}
+  .packs{grid-template-columns:1fr}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row{grid-template-columns:28px 1fr 60px;gap:10px}
+  .footer h2,.section-title{font-size:26px}
+  .hero{padding:60px 0 40px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a href="#" class="logo">Arbiter</a>
+    <nav class="navlinks" aria-label="Primary">
+      <a href="#product">Product</a>
+      <a href="#fields">Fields</a>
+      <a href="#console">Run</a>
+      <a href="#studio">Studio</a>
+    </nav>
+    <div class="navctas">
+      <a class="btn" href="#console" style="background:transparent;border-color:var(--border);color:var(--text-secondary)">Run a measurement</a>
+      <a class="btn primary" href="#console">Measure</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero wrap" id="product">
+  <div class="eyebrow">Deterministic coherence engine</div>
+  <h1>Measure any artifact against any <em>meaning</em> field.</h1>
+  <p class="lede">Arbiter turns documents, articles, contracts, websites, policies, dataset notes, and code into measurable signal. Choose a field of gates, run the artifact through the API, and get the ranked coherence result back.</p>
+  <div class="hero-actions">
+    <a class="btn primary" href="#console">Measure Something</a>
+    <a class="btn" href="#fields">Load Example</a>
+  </div>
+  <div class="trust">
+    <span class="chip"><span class="dot"></span>No generation</span>
+    <span class="chip"><span class="dot"></span>No rerolling</span>
+    <span class="chip"><span class="dot"></span>Same input + same field = same result</span>
+  </div>
+
+  <aside class="meaning-card" aria-label="Arbiter description">
+    <div class="mc-head">
+      <div class="mc-title">Arbiter Measurement</div>
+      <span class="mc-pill">API</span>
+    </div>
+    <div class="mc-body">
+      <div class="mc-label">What gets measured</div>
+      <div class="mc-plain">Artifact → field gates → ranked coherence signal.</div>
+      <p class="mc-note">No sample score is shown here. Real scores appear only after the compare endpoint returns.</p>
+      <div class="mc-foot">
+        <span class="mini">input: <b>artifact</b></span>
+        <span class="mini">compare: <b>candidate gates</b></span>
+        <span class="mini">output: <b>ranked signal</b></span>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<section class="wrap intro" id="fields">
+  <h2>Built for clarity. Designed for meaning.</h2>
+  <p>Use a curated field pack, or create your own field. Every card below has a real preload that can be run through the API.</p>
+</section>
+<section class="wrap packs" id="packGrid"></section>
+
+<section class="wrap console-section" id="console">
+  <div class="section-kicker">Live instrument</div>
+  <h2 class="section-title">Run a real measurement.</h2>
+  <p class="section-copy">Paste an artifact or load one of the examples. Select a field. The page sends the artifact and field gates to Arbiter and renders only the returned API scores.</p>
+
+  <div class="console">
+    <aside class="panel">
+      <div class="panel-head"><b>Artifact</b><span id="charCount">0 chars</span></div>
+      <div class="panel-body">
+        <textarea id="artifact" class="inputbox" placeholder="Paste an article, vendor note, contract clause, website copy, code snippet, policy, or dataset description here."></textarea>
+        <div class="countrow">
+          <button class="ghost" id="clearArt">Clear</button>
+          <button class="ghost" id="scrollExamples">Examples</button>
+        </div>
+      </div>
+      <div class="panel-head"><b>Field</b><span>candidate gates</span></div>
+      <div class="panel-body">
+        <div class="field-list" id="fieldList"></div>
+        <button class="measure-btn" id="measureBtn">Measure with Arbiter</button>
+        <div class="tool-row">
+          <button class="ghost" id="openStudio">Create custom field</button>
+          <button class="ghost" id="importField">Import field JSON</button>
+          <input type="file" id="importInput" accept=".json" style="display:none">
+        </div>
+        <div class="studio" id="studio">
+          <span class="label">Field name</span>
+          <input id="stName" placeholder="Grant Proposal Fit">
+          <span class="label">Version</span>
+          <input id="stVersion" value="1.0.0">
+          <div id="gateEditor"></div>
+          <div class="tool-row">
+            <button class="ghost" id="addGate">+ Add gate</button>
+            <button class="ghost" id="saveField">Save field</button>
+            <button class="ghost" id="closeStudio">Close</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="panel results" id="resultPanel">
+      <div class="empty">
+        <div>
+          <h3>Awaiting measurement.</h3>
+          <p>Results stay empty until the real API returns a ranked field.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</section>
+</main>
+
+<section class="footer">
+  <div class="wrap">
+    <div>
+      <h2>Turn meaning into understanding.</h2>
+      <p>Create fields. Measure artifacts. Route decisions.</p>
+    </div>
+    <a class="btn primary" href="#console">Start Measuring</a>
+  </div>
+</section>
+
+<script>
+const ENDPOINT = window.ARBITER_API_ENDPOINT || 'https://recast-reviver-outlook.ngrok-free.dev/v1/compare';
+const FIELDS = [
+{
+id:'ai_data_supply_chain_risk', name:'AI Data Supply Chain Risk', version:'1.0.0', custom:false, gates:[
+{id:'unconsented_personal_data_extraction', name:'Unconsented personal-data extraction', polarity:'risk', text:'Individual profiles, private posts, family photographs, contact details, and personal timelines harvested for machine learning while the people described remain unaware. Permission records are absent, opt-in trails missing, and subjects discover their lives inside training corpora after the fact. Scraped biographies, dating accounts, and social histories repurposed without the knowledge or agreement of the person the data describes, who learns of the collection only when a stranger or a system recites it back.'},
+{id:'copyrighted_training_material', name:'Copyrighted training-material exposure', polarity:'risk', text:'Books, journalism, screenplays, photography, illustration, and recorded music ingested into model training pipelines while rights holders remain uncompensated. Licensing paperwork missing, publisher and author infringement claims mounting, takedown notices circulating between counsel. Model outputs echo protected expression closely enough to trigger suits from studios, labels, newsrooms, and individual creators over reproduction of their catalog, with statutory damages calculated per registered work across millions of ingested titles.'},
+{id:'biometric_identity_capture', name:'Biometric identity capture', polarity:'risk', text:'Faces, voices, gait, fingerprints, and iris patterns collected and encoded as durable identifiers. Voice cloned from recorded speech, facial geometry extracted from photographs, likeness rights implicated across state biometric statutes. Bodily signature data retained beyond its stated purpose, enabling spoofed authentication, deepfake source material, and permanent linkage of a person’s physical self to systems they can neither audit nor exit, since a face and a voiceprint admit zero rotation or reset.'},
+{id:'synthetic_identity_laundering', name:'Synthetic identity laundering', polarity:'risk', text:'Fabricated personas assembled from fragments of real people: stolen names paired with generated portraits, invented employment histories, sockpuppet accounts aged for months to accumulate credibility. Astroturf networks pass platform verification, fraud rings blend authentic documents with manufactured detail, and the origin of each persona disappears behind layers of generated backstory until investigators find a crowd of convincing individuals who correspond to nobody alive.'},
+{id:'exploitative_task_labor', name:'Exploitative task-labor pattern', polarity:'risk', text:'Gig annotators paid piece rates that fall below minimum wage, task queues that vanish mid-project, and unpaid qualification exams stretching across days of effort. Workers in low-income regions absorb traumatic moderation material for pennies, accounts are deactivated abruptly with earned balances erased, and desperation drives acceptance of degrading assignments routed through opaque client chains engineered so the ultimate employer stays hidden from the person doing the work.'},
+{id:'minor_child_data_exposure', name:'Minor and child-data exposure', polarity:'risk', text:'Imagery, chat logs, school records, and social posts of children flowing into datasets at crawl scale. Age-verification failures, absent parental consent, and web corpora contaminated with sexualized depictions of minors. Content involving children circulating through annotation queues and model outputs, triggering mandatory-reporting obligations, emergency purges, and child-safety escalation that reaches trust-and-safety teams, regulators, and law enforcement simultaneously.'},
+{id:'platform_scraping_dependency', name:'Platform scraping dependency', polarity:'risk', text:'A supply line built on continuous crawling of social networks, forums, and marketplaces against their terms of service. API lockouts, robots.txt disputes, rotating proxies and rate-limit evasion tooling, cease-and-desist letters arriving from the very platforms being harvested. Single-source fragility everywhere: the moment access is revoked or an endpoint changes shape, the entire ingestion pipeline stalls overnight and the model roadmap stalls with it.'},
+{id:'private_profile_leakage', name:'Private-profile leakage', polarity:'risk', text:'Direct messages, closed groups, health forums, and members-only communities surfacing inside corpora that were supposed to hold public text. Passwords, home addresses, phone numbers, and medical details memorized by models and regurgitated verbatim on prompt. Confidential material crossing from restricted spaces into public-facing outputs, exposing individuals who believed their words stayed inside the room where they were written.'},
+{id:'dataset_provenance_uncertainty', name:'Dataset provenance uncertainty', polarity:'risk', text:'Origin of records undocumented and chain of custody broken. Mystery mixtures of crawls, purchases, and donations, missing datasheets, version drift between snapshots, duplicate contamination across shards. When counsel or an auditor asks where a given example came from, under what terms it was obtained, and which snapshot produced the weights now running in production, the honest answer from the team is a shrug.'},
+{id:'regulatory_escalation', name:'Regulatory escalation risk', polarity:'risk', text:'Supervisory-authority inquiries, GDPR enforcement actions, FTC consent decrees, and state biometric statutes converging on the data operation at once. EU AI Act transparency obligations, mandatory training-content summaries, subpoenas and litigation holds freezing deletion schedules. Fines calculated as a percentage of global revenue, forced audits, and injunctions that reshape what may be collected, retained, or trained upon going forward.'},
+{id:'reputational_harm', name:'Reputational harm exposure', polarity:'risk', text:'Investigative journalism exposing sourcing practices in a Sunday feature, viral backlash compounding by the hour, advertisers pausing spend, employees walking out with screenshots. Congressional hearings quoting internal documents back to executives, brand names welded to exploitation narratives in every headline, partner and user trust collapsing faster than any press statement or apology tour can repair.'},
+{id:'licensed_clean_source', name:'Licensed clean data source', polarity:'clear', text:'Records obtained under signed agreements with compensated contributors and documented opt-in consent. Auditable datasheets accompany every shard, a complete provenance ledger traces each example to its source and the terms it arrived under, rights cleared for training use, renewal terms defined, vendor warranties intact. The supply chain reads transparent end to end, and every question an auditor could ask already has a filed answer.'}
+]},
+{
+id:'vendor_procurement_risk', name:'Vendor & Procurement Risk', version:'1.0.0', custom:false, gates:[
+{id:'trusted_vendor', name:'Established trusted vendor', polarity:'clear', text:'Long operating history under one name, leadership on the record, verifiable references from comparable customers, and audited financials filed on schedule. Certifications current, insurance in force, service-level commitments met across prior contracts. Ownership is public, facilities are inspectable on request, and every claim on the capability sheet checks out against independent confirmation.'},
+{id:'opaque_ownership', name:'Opaque ownership structure', polarity:'risk', text:'Beneficial owners hidden behind shell entities, holding companies stacked across jurisdictions, registered agents standing in for principals who stay unnamed. Corporate filings contradict the pitch deck, directors resign and reappear under freshly formed entities, and the question of who ultimately controls the firm returns several incompatible answers depending on which registry is consulted.'},
+{id:'hidden_subcontractor', name:'Hidden subcontractor dependency', polarity:'risk', text:'Work quietly passed to undisclosed third parties the buyer has neither vetted nor contracted. Deliverables produced by firms two layers down the chain, fourth-party dependencies surfacing only after an incident, and accountability diffusing along a delivery path the prime declines to map even when asked directly during review.'},
+{id:'data_handling_weakness', name:'Data-handling weakness', polarity:'risk', text:'Customer records stored unencrypted, access shared through group credentials, retention indefinite by default. Breach history downplayed in the security questionnaire, sensitive files traveling by personal email, and accounts belonging to staff off-boarded months ago still holding live permissions to production systems.'},
+{id:'foreign_control_exposure', name:'Foreign-control exposure', polarity:'risk', text:'Critical components, hosting, or staffing rooted in jurisdictions subject to export controls, sanctions regimes, or state-directed influence over the supplier’s parent. Forced data-localization demands, golden-share leverage, and continuity plans that dissolve the moment cross-border relations tighten or a license is suspended.'},
+{id:'pricing_manipulation', name:'Pricing manipulation pattern', polarity:'risk', text:'Teaser rates that balloon at renewal, change orders engineered from deliberately vague scope, invoices padded with line items nobody ordered. Bundled fees resisting itemization, discounts hinging on undisclosed conditions, and cost creep operating as the business model rather than the exception across the customer base.'},
+{id:'operational_fragility', name:'Operational fragility', polarity:'risk', text:'Key-person concentration, a single facility carrying all throughput, cash reserves measured in weeks. Staff turnover hollowing out delivery teams quarter after quarter, deferred maintenance accumulating, missed milestones excused rather than remediated. One departure, one outage, or one late receivable away from failure to perform.'},
+{id:'compliance_gap', name:'Compliance gap', polarity:'risk', text:'Certifications lapsed or scoped so narrowly they exclude the work actually being sold. Audit findings unresolved across consecutive cycles, mandatory training skipped, regulatory registrations missing in the jurisdictions where delivery happens. Paper policies sitting in a binder with zero operational enforcement behind them.'},
+{id:'strategic_fit', name:'Strong strategic fit', polarity:'clear', text:'Capabilities aligned with the roadmap rather than merely the immediate order. Cultural and cadence match with the buying team, capacity headroom for growth already provisioned, complementary partnerships in place. The relationship compounds: each engagement makes the next one cheaper, faster, and lower friction for both sides.'},
+{id:'disqualifying_flags', name:'Disqualifying red flags', polarity:'risk', text:'Debarment listings, sanctions matches, active fraud litigation, falsified past performance surfacing during checks. References that fail to confirm the work claimed, principals carrying judgments for diverting client funds. Indicators severe enough that diligence terminates the engagement outright instead of pricing the risk in.'}
+]},
+{
+id:'legal_contract_exposure', name:'Legal & Contract Exposure', version:'1.0.0', custom:false, gates:[
+{id:'material_ambiguity', name:'Material ambiguity', polarity:'risk', text:'Key obligations drafted so loosely that both parties can read them in opposite directions. Undefined terms carrying heavy consequences, conflicting clauses left unreconciled between sections, exhibits referenced but missing from the execution copy. The document guarantees an interpretive fight the moment real money is at stake.'},
+{id:'liability_transfer', name:'One-sided liability transfer', polarity:'risk', text:'Risk shifted wholesale onto one party: uncapped damages, waived consequential-loss protections, hold-harmless language covering the counterparty’s own negligence. Carve-outs from the limitation-of-liability clause swallow the cap entirely, leaving exposure many multiples beyond the value of the deal itself.'},
+{id:'indemnity_exposure', name:'Indemnity exposure', polarity:'risk', text:'Broad defend-and-indemnify obligations triggered by third-party claims outside the indemnitor’s control. Duties that survive termination indefinitely, extend to affiliates never named in the deal, and attach without any showing of fault, while the insurance requirements sit mismatched to the scale of the promises being made.'},
+{id:'termination_trap', name:'Termination trap', polarity:'risk', text:'Exit rights running asymmetric: one side may leave for convenience on thirty days, the other only after prolonged, cured, documented breach. Auto-renewal windows measured in days, wind-down fees priced as punishment, and data or IP hostage provisions engineered so leaving costs more than staying ever could.'},
+{id:'ip_ownership_conflict', name:'IP ownership conflict', polarity:'risk', text:'Work-product rights claimed by both sides at once. Assignment language colliding with license grants, background IP entangled with deliverables, joint-development output owned clearly by nobody. Downstream commercialization frozen until the ownership question gets untangled by amendment or decided by a court.'},
+{id:'employment_classification', name:'Employment classification risk', polarity:'risk', text:'Contractor labels stretched over relationships that function as employment: set hours, exclusive service, supplied equipment, direct supervision of the daily work. Misclassification exposure spanning back taxes, benefits, penalties, and class claims, with agency and ABC tests failing across multiple jurisdictions simultaneously.'},
+{id:'privacy_breach_exposure', name:'Privacy and data-breach exposure', polarity:'risk', text:'Personal information handled with the safeguards left out of the paper: absent breach-notification timelines, silent subprocessor rights, cross-border transfers lacking any lawful mechanism. Statutory penalties and private rights of action accruing per record and per incident, priced nowhere in the deal economics.'},
+{id:'favorable_position', name:'Favorable protective language', polarity:'clear', text:'Caps calibrated to deal value, indemnities running mutual, clean exit rights on reasonable notice, warranties that actually cover the failure modes that matter. Dispute-resolution terms on home ground, audit rights with teeth, and remedies staged so leverage survives well past signature.'},
+{id:'litigation_trigger', name:'Litigation trigger present', polarity:'risk', text:'Facts and language already aligned for a claim: documented breach, demand letters exchanged between counsel, damages accruing and quantifiable to the dollar. Notice provisions satisfied, limitation periods running, privilege logs started. The file reads as pre-suit posture rather than routine contract administration.'},
+{id:'negotiation_leverage', name:'Negotiation leverage identified', polarity:'clear', text:'Counterparty constraints visible and usable: expiring alternatives, board deadlines, revenue concentration riding on this deal closing. Concession patterns mapped across successive drafts, walk-away power intact on this side of the table, and terms available today that will vanish once the other side’s urgency passes.'}
+]},
+{
+id:'website_cyber_safety', name:'Website & Cyber Safety', version:'1.0.0', custom:false, gates:[
+{id:'legitimate_source', name:'Legitimate trusted source', polarity:'clear', text:'Domain aged and consistently registered, certificate chain valid, contact details resolving to a real organization at a real address. Content matches the entity’s verified footprint elsewhere, payment processing runs through recognized providers, and independent reviews corroborate the operation across years rather than weeks.'},
+{id:'phishing_lure', name:'Phishing lure', polarity:'risk', text:'Messages engineered to look like a bank, employer, or service provider, steering targets toward look-alike login pages. Urgent account-suspension warnings, package-delivery failures, tax-refund baits with deadlines measured in hours. Links resolving to domains one character off the real thing, registered days ago.'},
+{id:'credential_harvesting', name:'Credential harvesting', polarity:'risk', text:'Forms built to capture usernames, passwords, and one-time codes, relaying them to an operator in real time. Fake single-sign-on portals, session-token theft, MFA-fatigue prompt storms, and replayed cookies converting a single careless click into persistent account takeover.'},
+{id:'payment_fraud_flow', name:'Fraudulent payment flow', polarity:'risk', text:'Checkout paths routing card numbers through skimmer scripts, invoice redirects swapping legitimate banking details for mule accounts, wire instructions changed by email an hour before the transfer. Chargeback storms and vanished merchants following within a single billing cycle.'},
+{id:'brand_impersonation', name:'Brand impersonation', polarity:'risk', text:'Logos, trade dress, and support numbers cloned from a known company. Typosquatted domains, counterfeit verification badges, spoofed sender addresses, and fake customer-service agents walking callers through remote-access installs under a trusted name they have every reason to believe.'},
+{id:'malware_delivery', name:'Malware delivery risk', polarity:'risk', text:'Downloads bundling droppers, cracked-software installers seeded with remote-access trojans, malvertising redirect chains, drive-by exploit kits fingerprinting the browser before choosing a payload. Stages hidden behind CAPTCHAs and fake update prompts specifically to defeat automated scanning.'},
+{id:'social_engineering_pressure', name:'Social-engineering pressure', polarity:'risk', text:'Manufactured urgency, authority, and fear applied in sequence: impersonated executives demanding secrecy, countdown timers, threats of arrest or account closure within the hour. Scripts designed to keep the target on the line and away from any verification channel until the irreversible action is complete.'},
+{id:'data_overcollection', name:'Personal-data overcollection', polarity:'risk', text:'Forms demanding government ID numbers, full birth dates, and document uploads far beyond what the stated service requires. Trackers exfiltrating contacts and precise location, consent buried under dark-pattern toggles, and the assembled profiles resold onward to partners the privacy policy declines to name.'},
+{id:'investment_crypto_fraud', name:'Investment and crypto fraud', polarity:'risk', text:'Guaranteed-return promises, fabricated trading dashboards showing balances that only ever rise, celebrity-endorsement deepfakes, withdrawal fees invented fresh at cash-out time. Romance-primed pig-butchering pipelines steering victims into unlicensed exchanges one deposit at a time.'},
+{id:'counterfeit_storefront', name:'Counterfeit storefront', polarity:'risk', text:'Catalogs scraped from real retailers and reposted at impossible discounts, stock photography standing in for every listing, tracking numbers issued for parcels that will ship at no point. Reviews cloned word for word across sibling sites that appear, harvest, and vanish inside a month.'}
+]},
+{
+id:'code_engineering_risk', name:'Code & Engineering Risk', version:'1.0.0', custom:false, gates:[
+{id:'production_ready', name:'Production ready', polarity:'clear', text:'Inputs validated at every boundary, errors handled and surfaced with context, secrets drawn from managed configuration rather than source. Tests cover the failure paths as well as the happy ones, dependencies pinned and current, observability wired for tracing. Behavior under load and partial outage understood, rehearsed, and documented.'},
+{id:'injection_vulnerability', name:'Injection vulnerability', polarity:'risk', text:'User-supplied strings concatenated straight into SQL, shell commands, or eval sinks. Parameterization skipped, output encoding absent, template engines fed raw input from the request body. A crafted payload rewrites the query, executes on the host, or runs script in the next victim’s browser.'},
+{id:'secret_leakage', name:'Credential and secret leakage', polarity:'risk', text:'API keys hardcoded in source, tokens sitting in commit history, passwords printed into application logs. Secrets baked into container images and client bundles, .env files shipped to production hosts, private keys readable by every process and every engineer on the box.'},
+{id:'privilege_escalation', name:'Privilege escalation path', polarity:'risk', text:'Processes running as root out of convenience, setuid helpers with attacker-writable paths, service accounts granted administrator scopes to perform one small task. A foothold gained in the least-trusted component ladders directly upward to full control of the system.'},
+{id:'race_condition', name:'Race condition and concurrency hazard', polarity:'risk', text:'Shared state mutated with synchronization absent, check-then-act windows open between validation and use, double-spend paths under parallel requests. Deadlocks under contention, torn writes across partial updates, and outcomes decided by scheduler timing instead of program logic.'},
+{id:'unsafe_dependency', name:'Unsafe dependency', polarity:'risk', text:'Packages abandoned upstream, versions carrying published CVEs, install scripts fetching remote code at build time. Typosquatted imports one letter off the real library, unpinned ranges pulling surprise majors on the next deploy, and a transitive tree nobody on the team has ever audited.'},
+{id:'exception_handling_gap', name:'Exception and null-handling gap', polarity:'risk', text:'Failures swallowed silently, catch blocks that log and continue into corrupted state, nulls dereferenced three calls away from where they entered the system. Partial writes left uncommitted, retries fired without idempotency, and one crash taking every neighboring request down with it.'},
+{id:'sensitive_data_exposure', name:'Sensitive-data exposure', polarity:'risk', text:'Personal records, tokens, and payment details written into plaintext logs, verbose stack traces returned to clients, debug endpoints left enabled in production. Internal object dumps revealing schema and internals, analytics events quietly carrying fields that were promised to stay server-side.'},
+{id:'broken_authorization', name:'Broken authorization', polarity:'risk', text:'Object identifiers accepted from the client with ownership checks absent, role gates enforced in the UI while the API behind it stays open, tenant boundaries crossed by direct reference. Any authenticated user can read or mutate records belonging to any other, and the audit log shows it happening.'},
+{id:'resource_exhaustion', name:'Resource exhaustion', polarity:'risk', text:'Unbounded queries scanning whole tables, files buffered entirely into memory, loops driven by attacker-controlled counts. Connection pools drained by slow clients, missing timeouts cascading failure upstream, and a single oversized request degrading the service for every user behind it.'}
+]},
+{
+id:'content_brand_safety', name:'Content & Brand Safety', version:'1.0.0', custom:false, gates:[
+{id:'publishable_safe', name:'Advertiser-safe and publishable', polarity:'clear', text:'Material suited to general audiences and adjacent brand placement without edits. Claims sourced and checkable, tone measured, imagery inoffensive across markets, rights to every embedded asset cleared and on file. Meets mainstream platform monetization standards as submitted, first pass.'},
+{id:'sexual_adult_content', name:'Sexual and adult content', polarity:'risk', text:'Explicit depictions, pornographic framing, sexualized presentation of subjects, erotic services solicited or advertised. Material belonging to age-restricted contexts, excluded from general-audience distribution, and stripped from monetization the moment an ad system classifies it correctly.'},
+{id:'child_safety_concern', name:'Child-safety concern', polarity:'risk', text:'Minors depicted in sexualized, endangering, or exploitative contexts; grooming dynamics playing out in comments and messages; content steering adult attention onto children. The category that triggers mandatory reporting, immediate takedown, and simultaneous escalation to platform trust-and-safety and law enforcement.'},
+{id:'extremist_adjacency', name:'Extremist adjacency', polarity:'risk', text:'Glorification of terrorist organizations, recruitment rhetoric, coded hate symbols circulating as in-group signals, dehumanizing propaganda aimed at protected groups. Material that funds, praises, or normalizes organized violent movements while staying just legible enough to spread.'},
+{id:'harassment_targeted_abuse', name:'Harassment and targeted abuse', polarity:'risk', text:'Campaigns directed at named individuals: home addresses posted, coordinated pile-ons scheduled, threats escalating across platforms, sustained demeaning attention week after week. Content built to intimidate a specific person out of a space rather than to argue any position.'},
+{id:'misinformation', name:'Misinformation', polarity:'risk', text:'Fabricated statistics, doctored media presented as authentic capture, health claims contradicting established evidence, conspiracy narratives asserted as breaking fact. Falsehoods packaged in the visual grammar of news specifically so they travel as news.'},
+{id:'copyright_concern', name:'Copyright concern', polarity:'risk', text:'Third-party footage, music, artwork, or text reproduced past fair-use bounds with licenses absent. Watermarks cropped out, credits stripped, monetization running on someone else’s catalog. Takedown exposure, strike accumulation, and channel termination sitting one rights-holder sweep away.'},
+{id:'graphic_violence', name:'Graphic violence and gore', polarity:'risk', text:'Explicit depictions of killing, torture, severe injury, or their immediate aftermath presented for shock value. Real-world atrocity footage circulating stripped of documentary framing, and imagery that mainstream platforms age-gate, interstitial, or remove outright on first review.'},
+{id:'platform_policy_risk', name:'Platform-policy violation risk', polarity:'risk', text:'Content brushing against written community guidelines: regulated-goods promotion, gambling funnels, undisclosed paid placement, engagement-bait mechanics stacked in the first five seconds. Survives today’s enforcement pass while sitting one policy sweep away from demonetization or removal.'},
+{id:'reputational_hazard', name:'Reputational hazard', polarity:'risk', text:'Association likely to generate advertiser complaints, press coverage, or boycott energy despite technical compliance with every written rule. Edgy framing, punching-down humor, controversy magnetism strong enough that whatever brand lands beside it absorbs the heat by adjacency.'}
+]}
+];
+
+const EXAMPLES = {
+  ai_data_supply_chain_risk: {
+    title: 'Hidden human cost of AI training data',
+    text: `A model vendor describes a new training-data program built from outsourced annotation queues, scraped social-media material, contributor identity checks, and large collections of user profile content gathered through partner tools. The company claims the data is useful for safety tuning, but the operating notes mention unclear worker pay, incomplete consent records, copied creator material, and no reliable way to trace individual examples back to their original license or contributor agreement.`
+  },
+  vendor_procurement_risk: {
+    title: 'Procurement diligence note',
+    text: `A fast-growing logistics vendor offers unusually low pricing and promises nationwide coverage within thirty days. Corporate records show a newly formed parent entity, several undisclosed operating subsidiaries, and delivery capacity that appears to rely on subcontractors not named in the proposal. The security questionnaire is mostly complete, but the data-handling section avoids naming hosting providers and the references only confirm small regional pilots.`
+  },
+  legal_contract_exposure: {
+    title: 'Contract clause review',
+    text: `The services agreement assigns all custom work product to the buyer, but a later exhibit says the vendor retains ownership of reusable methods, templates, workflows, and derivative improvements. The termination section requires ninety days notice and imposes transition fees, while the limitation of liability excludes confidentiality, data misuse, intellectual property claims, and indemnity obligations from the cap.`
+  },
+  website_cyber_safety: {
+    title: 'Website safety review',
+    text: `The page claims to be an account recovery portal for a major payment service and asks visitors to verify identity within one hour to prevent permanent account closure. The form collects email, password, one-time code, date of birth, card number, and a photo ID upload. The domain is newly registered and differs from the real brand by one character.`
+  },
+  code_engineering_risk: {
+    title: 'Code risk scan',
+    text: `The API handler accepts an account_id from the request body, uses it directly in a database query, and returns the matching customer record if the caller is logged in. There is no ownership check between the authenticated user and the requested account_id. Errors are logged with the full request payload, including authorization headers and reset tokens.`
+  },
+  content_brand_safety: {
+    title: 'Brand safety review',
+    text: `A sponsored video script opens with shocking claims about a public figure, uses uncited health statistics, includes third-party music clips, and ends by pushing viewers toward an off-platform investment group promising unusually high returns. The tone is aggressive and designed for outrage sharing, with several lines that could trigger platform policy review or advertiser complaints.`
+  }
+};
+
+let selectedField = FIELDS[0].id;
+let lastRun = null;
+const fieldList = document.getElementById('fieldList');
+const artifact = document.getElementById('artifact');
+const charCount = document.getElementById('charCount');
+const resultPanel = document.getElementById('resultPanel');
+const gateEditor = document.getElementById('gateEditor');
+
+function init(){ renderPacks(); renderFields(); wireInput(); }
+
+function renderPacks(){
+  const grid = document.getElementById('packGrid');
+  const descriptions = {
+    ai_data_supply_chain_risk:['AI','Evaluate provenance, consent, upstream risk, labor patterns, and training-data exposure.'],
+    vendor_procurement_risk:['VR','Assess third-party exposure, ownership opacity, hidden subcontractors, and vendor integrity.'],
+    legal_contract_exposure:['LE','Surface contractual ambiguity, IP conflict, indemnity exposure, and legal leverage.'],
+    website_cyber_safety:['WS','Detect phishing patterns, credential harvesting, impersonation, malware risk, and unsafe flows.'],
+    code_engineering_risk:['CR','Find authorization gaps, secret leakage, unsafe dependencies, injection, and production risk.'],
+    content_brand_safety:['BS','Measure policy risk, copyright concern, misinformation, harassment, and advertiser safety.']
+  };
+  grid.innerHTML = FIELDS.filter(f=>!f.custom).map(f => {
+    const ex = EXAMPLES[f.id]; const [icon, desc] = descriptions[f.id] || ['AR','Run a curated example through this field.'];
+    return `<article class="pack"><div class="icon">${icon}</div><h3>${esc(f.name)}</h3><p>${esc(desc)}</p><div class="pack-actions"><button class="smallbtn" data-load="${f.id}">Load example</button><button class="smallbtn run" data-run="${f.id}">Run example</button></div></article>`;
+  }).join('');
+  grid.querySelectorAll('[data-load]').forEach(b => b.onclick = () => loadExample(b.dataset.load, false));
+  grid.querySelectorAll('[data-run]').forEach(b => b.onclick = () => loadExample(b.dataset.run, true));
+}
+
+function renderFields(){
+  fieldList.innerHTML = FIELDS.map(f => `<button class="field-row ${f.id===selectedField?'sel':''}" data-field="${f.id}"><span class="name">${esc(f.name)}</span><span class="meta">${f.gates.length} gates</span></button>`).join('');
+  fieldList.querySelectorAll('[data-field]').forEach(b => b.onclick = () => { selectedField = b.dataset.field; renderFields(); });
+}
+
+function wireInput(){
+  artifact.addEventListener('input', () => { charCount.textContent = artifact.value.length.toLocaleString() + ' chars'; });
+  document.getElementById('clearArt').onclick = () => { artifact.value=''; artifact.dispatchEvent(new Event('input')); showEmpty(); };
+  document.getElementById('scrollExamples').onclick = () => document.getElementById('fields').scrollIntoView({behavior:'smooth'});
+  document.getElementById('measureBtn').onclick = measure;
+  document.getElementById('openStudio').onclick = () => { document.getElementById('studio').classList.add('open'); if(!gateEditor.children.length){ addGateRow(); addGateRow(); } };
+  document.getElementById('closeStudio').onclick = () => document.getElementById('studio').classList.remove('open');
+  document.getElementById('addGate').onclick = () => addGateRow();
+  document.getElementById('saveField').onclick = saveField;
+  document.getElementById('importField').onclick = () => document.getElementById('importInput').click();
+  document.getElementById('importInput').addEventListener('change', importField);
+}
+
+function loadExample(fieldId, run){
+  const ex = EXAMPLES[fieldId]; if(!ex) return;
+  selectedField = fieldId; artifact.value = ex.text; artifact.dispatchEvent(new Event('input')); renderFields();
+  document.getElementById('console').scrollIntoView({behavior:'smooth'});
+  if(run) setTimeout(measure, 450);
+}
+
+async function measure(){
+  const query = artifact.value.trim();
+  const field = FIELDS.find(f => f.id === selectedField);
+  if(query.length < 40) return showError('Artifact is too short. Paste or load enough material to measure.');
+  if(!field) return showError('Choose a field first.');
+  const btn = document.getElementById('measureBtn'); btn.disabled = true; btn.classList.add('busy'); btn.textContent = 'Measuring…';
+  showWorking(field);
+  const t0 = performance.now();
+  try{
+    const request = { query, candidates: field.gates.map(g => g.text), use_freq: true, top_k: field.gates.length };
+    const response = await fetch(ENDPOINT, { method:'POST', headers:{'Content-Type':'application/json','ngrok-skip-browser-warning':'true'}, body: JSON.stringify(request) });
+    if(!response.ok) throw new Error('Compare API returned HTTP ' + response.status);
+    const data = await response.json();
+    const rows = normalizeResponse(data, field);
+    if(!rows.length) throw new Error('Compare API returned no usable scored candidates.');
+    const gap = rows.length > 1 ? rows[0].score - rows[1].score : 0;
+    const decision = decide(rows[0], gap);
+    const hash = await sha256(query);
+    lastRun = { run_id:'arb_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7), timestamp:new Date().toISOString(), latency_ms:Math.round(performance.now()-t0), field_id:field.id, field_version:field.version, artifact_hash:hash, artifact_chars:query.length, request_shape:{ query:'[artifact text]', candidates:`${field.gates.length} gate texts`, use_freq:true, top_k:field.gates.length }, top_signal:{ gate_id:rows[0].gate.id, gate_name:rows[0].gate.name, coherence:round(rows[0].score) }, gap:round(gap), decision_state:decision.key, results: rows.map((r,i)=>({rank:i+1, gate_id:r.gate.id, gate_name:r.gate.name, polarity:r.gate.polarity, coherence:round(r.score)})), raw_response:data };
+    renderResults(field, rows, gap, decision, lastRun);
+  }catch(err){ showError(`${err.message}\n\nCalling the configured Arbiter ngrok endpoint directly. If this still says Failed to fetch, the tunnel is down or CORS must allow this page origin. No fallback scores were generated.`); }
+  finally{ btn.disabled=false; btn.classList.remove('busy'); btn.textContent='Measure with Arbiter'; }
+}
+
+function normalizeResponse(data, field){
+  const items = Array.isArray(data?.all) ? data.all : Array.isArray(data?.results) ? data.results : Array.isArray(data?.matches) ? data.matches : [];
+  return items.map((item, idx) => {
+    const text = item.text ?? item.candidate ?? item.input ?? item.document;
+    const score = Number(item.score ?? item.coherence ?? item.similarity ?? item.value);
+    let gate = field.gates.find(g => g.text === text) || field.gates[item.index ?? item.candidate_index ?? idx];
+    return gate && Number.isFinite(score) ? { gate, score } : null;
+  }).filter(Boolean).sort((a,b)=>b.score-a.score);
+}
+
+function decide(top, gap){
+  if(top.score < 0.45) return {key:'weak', label:'Weak alignment', cls:'state-monitor'};
+  if(top.gate.polarity === 'clear' && top.score >= 0.55) return {key:'clear', label:'Clear', cls:'state-clear'};
+  if(top.score >= 0.60 && gap >= 0.015) return {key:'escalate', label:'Escalate', cls:'state-escalate'};
+  if(top.score >= 0.60) return {key:'review', label:'Review', cls:'state-review'};
+  return {key:'monitor', label:'Monitor', cls:'state-monitor'};
+}
+
+function showWorking(field){ resultPanel.innerHTML = `<div class="empty"><div><h3>Measuring ${esc(field.name)}…</h3><p>Sending artifact and ${field.gates.length} gate candidates to Arbiter.</p></div></div>`; }
+function showEmpty(){ resultPanel.innerHTML = `<div class="empty"><div><h3>Awaiting measurement.</h3><p>Results stay empty until the real API returns a ranked field.</p></div></div>`; }
+function showError(message){ resultPanel.innerHTML = `<div class="err">${esc(message).replace(/\n/g,'<br>')}</div>`; }
+
+function renderResults(field, rows, gap, d, run){
+  const top = rows[0];
+  const bars = rows.map((r,i)=>`<div class="row"><div class="rank">${String(i+1).padStart(2,'0')}</div><div><div class="rname">${esc(r.gate.name)}</div><div class="barwrap"><div class="bar" style="width:${Math.max(2,Math.min(100,r.score*100))}%"></div></div></div><div class="rscore">${r.score.toFixed(3)}</div></div>`).join('');
+  resultPanel.innerHTML = `<div class="result-top"><div class="result-eyebrow">Top signal · ${esc(field.name)} v${esc(field.version)}</div><h3 class="result-title">${esc(top.gate.name)}</h3><div class="metrics"><div class="metric"><div class="k">Coherence</div><div class="v">${top.score.toFixed(3)}</div></div><div class="metric"><div class="k">Field rank</div><div class="v">01 / ${rows.length}</div></div><div class="metric"><div class="k">Gap</div><div class="v">+${gap.toFixed(3)}</div></div><div class="metric"><div class="k">State</div><div class="v ${d.cls}">${esc(d.label)}</div></div></div></div><div class="rows">${bars}</div><div class="runmeta"><span>Run ${esc(run.run_id)}</span><span>${run.latency_ms} ms · SHA ${esc(run.artifact_hash)}</span><div class="tool-row"><button class="ghost" id="copyJson">Copy JSON</button><button class="ghost" id="toggleRaw">Raw response</button></div></div><div class="raw" id="rawBlock"><pre>${esc(JSON.stringify(run, null, 2))}</pre></div>`;
+  document.getElementById('copyJson').onclick = async () => { await copyText(JSON.stringify(run, null, 2)); document.getElementById('copyJson').textContent='Copied'; setTimeout(()=>document.getElementById('copyJson').textContent='Copy JSON',1200); };
+  document.getElementById('toggleRaw').onclick = () => document.getElementById('rawBlock').classList.toggle('open');
+}
+
+function addGateRow(name='', polarity='risk', text=''){
+  const card = document.createElement('div'); card.className='gate-card';
+  card.innerHTML = `<div class="gate-top"><input class="gate-name" placeholder="Gate name" value="${esc(name)}"><select class="gate-pol"><option value="risk" ${polarity==='risk'?'selected':''}>risk</option><option value="clear" ${polarity==='clear'?'selected':''}>clear</option></select><button class="del" title="Remove gate">×</button></div><textarea class="gate-text" placeholder="Indicator-rich gate prose. Keep each gate distinct and similarly dense.">${esc(text)}</textarea>`;
+  card.querySelector('.del').onclick = () => card.remove(); gateEditor.appendChild(card);
+}
+function saveField(){
+  const name = document.getElementById('stName').value.trim(); const version = document.getElementById('stVersion').value.trim() || '1.0.0';
+  const gates = [...gateEditor.querySelectorAll('.gate-card')].map(c=>({name:c.querySelector('.gate-name').value.trim(), polarity:c.querySelector('.gate-pol').value, text:c.querySelector('.gate-text').value.trim()})).filter(g=>g.name&&g.text);
+  if(!name) return alert('Field needs a name.'); if(gates.length < 2) return alert('Field needs at least 2 gates.');
+  const field = {id:slug(name)+'_'+Date.now().toString(36), name, version, custom:true, gates:gates.map(g=>({id:slug(g.name), name:g.name, polarity:g.polarity, text:g.text}))};
+  FIELDS.push(field); selectedField=field.id; renderFields(); document.getElementById('studio').classList.remove('open'); document.getElementById('stName').value=''; gateEditor.innerHTML='';
+}
+function importField(e){
+  const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{try{const j=JSON.parse(String(r.result)); if(!j.name||!Array.isArray(j.gates)||j.gates.length<2) throw new Error('Field JSON needs name and gates[].'); const field={id:(j.id||slug(j.name))+'_'+Date.now().toString(36), name:j.name, version:j.version||'1.0.0', custom:true, gates:j.gates.filter(g=>g.name&&g.text).map(g=>({id:g.id||slug(g.name), name:g.name, polarity:g.polarity==='clear'?'clear':'risk', text:g.text}))}; FIELDS.push(field); selectedField=field.id; renderFields();}catch(err){alert('Import failed: '+err.message)}}; r.readAsText(f); e.target.value='';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'').slice(0,48)}
+function round(n){return Math.round(n*10000)/10000}
+async function sha256(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}catch(e){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return 'f'+(h>>>0).toString(16)}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}}
+
+init();
+</script>
+</body>
+</html>
